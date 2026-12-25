@@ -12,7 +12,7 @@ can interrupt input and may require unplugging and reconnecting the receiver.
 
 ## Build on Arch or CachyOS
 
-Install any missing build dependencies with `sudo pacman -S --needed base-devel libusb sdl3`.
+Install any missing build dependencies with `sudo pacman -S --needed base-devel libusb sdl3 python`.
 Run these commands from the repository root.
 
 ```sh
@@ -21,8 +21,9 @@ build/userspace/gs-user --help
 ```
 
 The default build only needs a C compiler, make, pkg-config and libusb.
-The optional sdl-check utility also needs SDL3. Tests use synthetic input
-and simulated USB writes. They never open a controller or create a HID device.
+The optional sdl-check utility also needs SDL3. The tests use Python 3 to import the saved startup capture.
+They compare six USB writes byte for byte, replay recorded motion and pad
+reports on a simulated clock, and exercise synthetic inputs. They never open a controller or create a HID device.
 
 ## Device access
 

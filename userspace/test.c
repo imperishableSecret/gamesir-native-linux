@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "bridge.h"
+#include "capture.h"
 
 static const struct gs_boot_device white = {
 	.vid = 0x3537, .pid = 0x1004, .port = 7, .instance = 8,
@@ -21,6 +22,10 @@ static int record(void *ctx, const gs_u8 *buf, int len)
 {
 	struct recorder *log = ctx;
 	assert(len > 0 && len <= 64);
+	if (log->sent < 6) {
+		assert(captured_writes[log->sent].len == len);
+		assert(!memcmp(captured_writes[log->sent].data, buf, len));
+	}
 	memcpy(log->bytes, buf, len);
 	log->sent++;
 	return 0;
@@ -74,8 +79,12 @@ static void session_tests(void)
 		assert(log.bytes[0] == ops[i] && log.bytes[2] == i + 1);
 	}
 	assert(!service(&s, 300000) && !s.active);
-	assert(receive(&s, imu, 64, 301000) == GS_IMU);
+	assert(receive(&s, captured_motion, sizeof(captured_motion), 301000) == GS_IMU);
 	assert(!service(&s, 302000) && s.active && log.sent == 6);
+	assert(receive(&s, captured_input, sizeof(captured_input), 302001) == GS_PAD_GIP);
+	edge_report(&s, 302002, &out);
+	assert(out.u.input2.data[53] == 8 && out.u.input2.data[6] == 3);
+	assert(out.u.input2.data[16] == 255 && out.u.input2.data[17] == 255);
 	assert(!service(&s, 750000) && log.sent == 7 && log.bytes[2] == 7);
 	assert(receive(&s, pad, 35, 750100) == -EPROTO);
 	pad[7] = 4;

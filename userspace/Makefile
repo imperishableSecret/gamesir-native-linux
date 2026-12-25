@@ -13,8 +13,11 @@ $(OUT):
 	mkdir -p $@
 $(OUT)/gs-user: main.c $(COMMON) $(HEADERS) | $(OUT)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) $(filter %.c,$^) $(LDFLAGS) $(LDLIBS) -o $@
-$(OUT)/test: test.c $(COMMON) $(HEADERS) | $(OUT)
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) $(filter %.c,$^) $(LDFLAGS) $(LDLIBS) -o $@
+$(OUT)/capture.h: test-capture.py ../fixtures/startup-capture.json | $(OUT)
+	python3 $^ > $@.tmp
+	mv $@.tmp $@
+$(OUT)/test: test.c $(COMMON) $(HEADERS) $(OUT)/capture.h | $(OUT)
+	$(CC) $(CPPFLAGS) -I$(OUT) $(CFLAGS) $(WARN) $(filter %.c,$^) $(LDFLAGS) $(LDLIBS) -o $@
 test: all $(OUT)/test
 	$(OUT)/test
 	$(OUT)/gs-user --help
