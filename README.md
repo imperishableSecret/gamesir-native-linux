@@ -3,6 +3,11 @@
 > ⚠️ **PRE-ALPHA — experimental software.** For experienced Linux users.
 > Crashes, freezes and data loss are possible. Do not use on critical systems.
 
+> **Userspace fork** · [Build and run gs-user](userspace/README.md) for the
+> G7 Pro 2.4 GHz receiver on Linux. This experimental branch uses libusb and
+> stock UHID. Skip the Control Center and DKMS installation below when using
+> gs-user. The following documentation covers the upstream kernel driver.
+
 <details>
 <summary>Read the full warning</summary>
 

@@ -26,6 +26,12 @@ static inline int gs_pid_transition_target(unsigned int pid)
  */
 static inline int gs_pid_same_instance(unsigned int pid)
 {
+	/* Only the userspace adapter checks the product string needed to
+	 * distinguish the G7 Pro from the T4 Kaleid on this shared PID. */
+#if defined(GS_USERSPACE_G7_WHITE) && !defined(__KERNEL__)
+	if (pid == 0x1004)
+		return 1;
+#endif
 	return pid == 0x105e || pid == 0x0924;
 }
 
